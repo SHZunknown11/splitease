@@ -5,6 +5,13 @@ up with a short list of payments. Built by Mohammad Taha (24BCS12733, section NT
 during the A2IT InternEdge internship "Full Stack Web Development With MERN"
 (20 May 2026 to 02 Jul 2026).
 
+<p>
+  <img src="docs/screenshots/group.png" alt="A trip group: expenses on the left, balances and the settle-up graph on the right" width="49%">
+  <img src="docs/screenshots/overview.png" alt="Overview: total owed across groups, where your share went, and spending month by month" width="49%">
+</p>
+
+<sub>Sample data from the built-in demo account.</sub>
+
 ## Features
 - Register, log in (JWT, bcrypt-hashed passwords), change your display name
 - Groups with several members; add people already in the app or type new names
