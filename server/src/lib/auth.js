@@ -1,7 +1,13 @@
 import jwt from 'jsonwebtoken'
 import { User } from '../models/index.js'
 
-const SECRET = () => process.env.JWT_SECRET || 'dev-only-secret-change-me'
+export const inProduction = () => process.env.NODE_ENV === 'production'
+// The development secret is public, so anyone could sign in as anyone with it.
+export function SECRET() {
+  if (process.env.JWT_SECRET) return process.env.JWT_SECRET
+  if (inProduction()) throw new Error('Set JWT_SECRET to a long random value before running in production.')
+  return 'dev-only-secret-change-me'
+}
 export const signToken = (userId) => jwt.sign({ sub: String(userId) }, SECRET(), { expiresIn: '7d' })
 export const verifyToken = (token) => jwt.verify(token, SECRET()).sub
 

@@ -6,7 +6,7 @@ import cors from 'cors'
 import bcrypt from 'bcryptjs'
 import mongoose from 'mongoose'
 import { User, Group, Expense, Settlement } from './models/index.js'
-import { signToken, requireAuth, wrap, HttpError, PALETTE } from './lib/auth.js'
+import { SECRET, inProduction, signToken, requireAuth, wrap, HttpError, PALETTE } from './lib/auth.js'
 import { checkShares } from './lib/settle.js'
 import { notifyGroup, joinRoom } from './lib/realtime.js'
 import { seedDatabase } from './seed.js'
@@ -17,6 +17,7 @@ const validEmail = (e) => /^\S+@\S+\.\S+$/.test(e)
 const CATEGORIES = ['food', 'rent', 'travel', 'groceries', 'utilities', 'fun', 'other']
 
 export function createApp() {
+  SECRET() // refuse to start with a missing secret
   const app = express()
   app.use(cors())
   app.use(express.json({ limit: '100kb' }))
@@ -66,7 +67,9 @@ export function createApp() {
       Expense.find({ groupId: { $in: ids } }).sort({ date: 1, createdAt: 1 }),
       Settlement.find({ groupId: { $in: ids } }).sort({ date: 1, createdAt: 1 }),
     ])
-    res.json({ session: String(req.user._id), users, groups, expenses, settlements })
+    // Members see each other's names; an email address is only shown to its owner.
+    const visible = users.map((u) => (u._id.equals(req.user._id) ? u : { ...u.toJSON(), email: undefined }))
+    res.json({ session: String(req.user._id), users: visible, groups, expenses, settlements })
   }))
 
   api.post('/groups', wrap(async (req, res) => {
@@ -137,9 +140,11 @@ export function createApp() {
     res.status(201).json(settlement)
   }))
 
-  // Puts the sample data back. Local demos only; set ALLOW_RESET=false to turn it off.
+  // Wipes everything and puts the sample data back. Local demos only: off in production unless
+  // ALLOW_RESET=true; set ALLOW_RESET=false to turn it off elsewhere.
   api.post('/reset-demo', wrap(async (_req, res) => {
-    if (process.env.ALLOW_RESET === 'false') throw new HttpError(403, 'Resetting is turned off on this server.')
+    const allowed = inProduction() ? process.env.ALLOW_RESET === 'true' : process.env.ALLOW_RESET !== 'false'
+    if (!allowed) throw new HttpError(403, 'Resetting is turned off on this server.')
     await seedDatabase()
     res.status(204).end()
   }))

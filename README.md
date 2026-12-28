@@ -58,8 +58,8 @@ database named `splitease_test` (wiped before each run, dropped after). Set `TES
 |---|---|---|
 | `PORT` | 5000 | API port |
 | `MONGODB_URI` | mongodb://127.0.0.1:27017/splitease | Database |
-| `JWT_SECRET` | a fixed development value | **Set a real secret in production** |
-| `ALLOW_RESET` | on | Set to `false` to disable the "Restore sample data" endpoint |
+| `JWT_SECRET` | a fixed development value | **Required in production**: the server won't start without it |
+| `ALLOW_RESET` | on, off in production | Set to `false` (or `true` in production) to disable (or enable) the "Restore sample data" endpoint |
 
 ## Deploy (MongoDB Atlas + Render)
 One Render web service runs everything: Express serves the built React app from `client/dist`
